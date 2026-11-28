@@ -336,19 +336,38 @@ if (!reduce && !MOBILE && matchMedia('(pointer: fine)').matches) {
   }
 }
 
-/* tool ribbon: pause button, and it only runs while on screen */
+/* tool ribbon: driven from JS (a CSS animation whose playbackRate is changed every frame can stall in Chrome).
+   Runs only on screen, eases to a slow drift on hover, speeds up with scroll, follows the scroll direction, pause button. */
 try {
-  const rb = document.getElementById('ribbon'), rp = document.getElementById('rbPause');
-  if (rb && rp) {
-    rp.addEventListener('click', () => { const on = rb.classList.toggle('paused'); rp.setAttribute('aria-pressed', String(on)); rp.textContent = on ? '▶' : '❚❚'; rp.setAttribute('aria-label', on ? 'Play the tool ribbon' : 'Pause the tool ribbon'); });
-    if ('IntersectionObserver' in window) new IntersectionObserver(([en]) => rb.classList.toggle('off', !en.isIntersecting)).observe(rb);
+  const rb = document.getElementById('ribbon'), rp = document.getElementById('rbPause'), track = document.getElementById('rbTrack');
+  let paused = false, vis = true;
+  if (rb && rp) rp.addEventListener('click', () => { paused = !paused; rb.classList.toggle('paused', paused); rp.setAttribute('aria-pressed', String(paused)); rp.textContent = paused ? '▶' : '❚❚'; rp.setAttribute('aria-label', paused ? 'Play the tool ribbon' : 'Pause the tool ribbon'); });
+  if (rb && track && !reduce) {
+    const set = track.querySelector('.rb-set');
+    let x = 0, v = 1, dir = 1, lastY = scrollY, last = 0, hover = false, raf = 0, sw = set.offsetWidth;
+    const BASE = 46;                                       // px per second at rest
+    addEventListener('resize', () => { sw = set.offsetWidth; });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { sw = set.offsetWidth; });
+    rb.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') hover = true; });
+    rb.addEventListener('pointerleave', () => { hover = false; });
+    const tick = t => {
+      raf = 0; if (!vis || document.hidden) return;
+      const dt = Math.min((t - last) / 1000 || 0.016, 0.05); last = t;
+      const y = scrollY, dy = y - lastY; lastY = y;
+      if (Math.abs(dy) > 1) dir = dy > 0 ? 1 : -1;
+      const target = paused ? 0 : (hover ? 0.22 : 1) + Math.min(Math.abs(dy) * 0.09, 5);
+      v += (target - v) * (1 - Math.exp(-dt * 5));
+      x -= BASE * v * dir * dt;
+      if (sw > 0) { x %= sw; if (x > 0) x -= sw; }
+      track.style.transform = `translate3d(${x.toFixed(2)}px,0,0)`;
+      raf = requestAnimationFrame(tick);
+    };
+    const kick = () => { if (!raf && vis && !document.hidden) { last = performance.now(); raf = requestAnimationFrame(tick); } };
+    if ('IntersectionObserver' in window) new IntersectionObserver(([en]) => { vis = en.isIntersecting; if (vis) kick(); }, { rootMargin: '100px 0px' }).observe(rb);
+    if ('IntersectionObserver' in window) new IntersectionObserver(([en]) => document.documentElement.classList.toggle('rb-view', en.isIntersecting)).observe(rb);
+    document.addEventListener('visibilitychange', kick);
+    kick();
   }
-    if (rb && !reduce && rb.animate) {   // the ribbon speeds up with scroll velocity, then eases back
-      const track = document.getElementById('rbTrack'); let lastY = scrollY, rate = 1, vis = true;
-      new IntersectionObserver(([en]) => { vis = en.isIntersecting; }).observe(rb);
-      const tick = () => { const y = scrollY, v = Math.abs(y - lastY); lastY = y; if (vis) { const target = 1 + Math.min(v * 0.12, 5); rate += (target - rate) * 0.08; const an = track.getAnimations()[0]; if (an) an.playbackRate = rate; } requestAnimationFrame(tick); };
-      requestAnimationFrame(tick);
-    }
 } catch (err) { console.warn('ribbon', err); }
 /* cards: a soft light follows the pointer */
 $$('.sv').forEach(c => c.addEventListener('pointermove', e => { const r = c.getBoundingClientRect(); c.style.setProperty('--mx', (e.clientX - r.left) + 'px'); c.style.setProperty('--my', (e.clientY - r.top) + 'px'); }, { passive: true }));
