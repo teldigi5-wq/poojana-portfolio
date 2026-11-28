@@ -373,9 +373,9 @@ try {
 $$('.sv').forEach(c => c.addEventListener('pointermove', e => { const r = c.getBoundingClientRect(); c.style.setProperty('--mx', (e.clientX - r.left) + 'px'); c.style.setProperty('--my', (e.clientY - r.top) + 'px'); }, { passive: true }));
 
 /* ---------- section tracking: nav, rail ---------- */
-const sections = ['trace', 'gateway', 'intro', 'services', 'work', 'toolkit', 'lab', 'about', 'contact', 'connect'].map(id => $('#' + id)).filter(Boolean);
-const navMap = { trace: 'trace', gateway: 'trace', services: 'services', work: 'work', toolkit: 'work', lab: 'lab', intro: 'trace', about: 'about', contact: 'about', connect: 'contact' };
-const railMap = { trace: 0, gateway: 1, services: 2, work: 2, toolkit: 3, lab: 3, intro: 1, about: 4, contact: 4, connect: 4 };
+const sections = ['trace', 'gateway', 'intro', 'services', 'work', 'more', 'oss', 'toolkit', 'lab', 'about', 'contact', 'connect'].map(id => $('#' + id)).filter(Boolean);
+const navMap = { trace: 'trace', gateway: 'trace', services: 'services', work: 'work', more: 'work', oss: 'work', toolkit: 'work', lab: 'lab', intro: 'trace', about: 'about', contact: 'about', connect: 'contact' };
+const railMap = { trace: 0, gateway: 1, services: 2, work: 2, more: 2, oss: 2, toolkit: 3, lab: 3, intro: 1, about: 4, contact: 4, connect: 4 };
 let current = '';
 function setActive(id) {
   if (id === current) return; current = id;
@@ -546,6 +546,41 @@ if (toTop) {
   }, { passive: true });
   if (inGateway()) lock(); else sync();
 }
+
+/* custom cursor: a dot that follows the pointer exactly and a ring that trails it. Mouse and trackpad only;
+   touch, keyboard and reduced-motion users keep the system cursor. The loop runs only while the ring is still catching up. */
+try {
+  if (matchMedia('(hover: hover) and (pointer: fine)').matches && !reduce) {
+    const root = document.documentElement;
+    const dot = document.createElement('div'), ring = document.createElement('div');
+    dot.className = 'cur-dot'; ring.className = 'cur-ring'; dot.setAttribute('aria-hidden', 'true'); ring.setAttribute('aria-hidden', 'true');
+    document.body.append(ring, dot);
+    const HOT = 'a,button,summary,label,select,[role="button"],[role="tab"],[role="option"],.ep,.seg-btn,.sw,.hc-card,.rb-set li';
+    const TEXT = 'input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=submit]):not([type=button]),textarea,[contenteditable="true"],pre,code';
+    let mx = -100, my = -100, rx = -100, ry = -100, raf = 0, on = false;
+    const loop = () => {
+      rx += (mx - rx) * 0.22; ry += (my - ry) * 0.22;
+      ring.style.transform = `translate3d(${rx}px,${ry}px,0)`;
+      raf = Math.abs(mx - rx) + Math.abs(my - ry) > 0.2 ? requestAnimationFrame(loop) : 0;
+    };
+    addEventListener('pointermove', e => {
+      if (e.pointerType !== 'mouse') return;
+      mx = e.clientX; my = e.clientY;
+      if (!on) { on = true; rx = mx; ry = my; root.classList.add('cur-on'); }
+      dot.style.transform = `translate3d(${mx}px,${my}px,0)`;
+      const el = e.target instanceof Element ? e.target : null;
+      root.classList.toggle('cur-hot', !!(el && el.closest(HOT)));
+      root.classList.toggle('cur-text', !!(el && el.closest(TEXT)));
+      if (!raf) raf = requestAnimationFrame(loop);
+    }, { passive: true });
+    addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') root.classList.add('cur-down'); }, { passive: true });
+    addEventListener('pointerup', () => root.classList.remove('cur-down'), { passive: true });
+    document.addEventListener('pointerleave', () => root.classList.add('cur-out'));
+    document.addEventListener('pointerenter', () => root.classList.remove('cur-out'));
+    addEventListener('blur', () => root.classList.add('cur-out'));
+    addEventListener('focus', () => root.classList.remove('cur-out'));
+  }
+} catch (err) { console.warn('cursor', err); }
 
 /* run work after the page has loaded and the main thread is quiet (falls back to a timer) */
 function idle(fn, after = 0) { const go = () => setTimeout(() => (window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 4000 }) : fn()), after); if (document.readyState === 'complete') go(); else addEventListener('load', go, { once: true }); }
