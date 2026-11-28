@@ -547,6 +547,9 @@ if (toTop) {
   if (inGateway()) lock(); else sync();
 }
 
+/* run work after the page has loaded and the main thread is quiet (falls back to a timer) */
+function idle(fn, after = 0) { const go = () => setTimeout(() => (window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 4000 }) : fn()), after); if (document.readyState === 'complete') go(); else addEventListener('load', go, { once: true }); }
+
 /* ---------- work showcase: horizontal cards + inspect dialog (the vertical list stays as the no-JS version) ---------- */
 try { const hc = $('#hc'), pl = $('.pj-list'); if (hc && pl) mountShowcase(hc, pl); } catch (err) { console.warn('showcase', err); }
 
@@ -558,11 +561,12 @@ try {
     const start = () => { if (started) return; started = true; import('./assets/trace/contact.js?v=459df587').then(m => { root_.className = ''; root_.textContent = ''; m.mountContact(root_); }).catch(() => {}); };
     if ('IntersectionObserver' in window) { const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); start(); } }, { rootMargin: '900px 0px' }); io.observe(root_); }
     else start();
+    idle(start, 6000);
     addEventListener('hashchange', () => { if (location.hash === '#connect') start(); });
   }
 } catch (err) { console.warn('connect', err); }
 
-/* intro hologram: Three.js scene (assets/trace/holo.js?v=9ef63715) that projects the real intro video as a hologram and reveals it with scroll.
+/* intro hologram: Three.js scene (assets/trace/holo.js?v=b059b8f0) that projects the real intro video as a hologram and reveals it with scroll.
    Falls back to the plain video with native controls when WebGL is missing, motion is reduced, or the module fails to load. */
 try {
   const sec = document.getElementById('intro'), clip = document.getElementById('clip');
@@ -577,9 +581,10 @@ try {
       const start = () => {
         if (started) return; started = true;
         sec.classList.add('holo-on');
-        import('./assets/trace/holo.js?v=9ef63715').then(m => { if (!m.mountHolo(sec)) plain(); }).catch(() => plain());
+        import('./assets/trace/holo.js?v=b059b8f0').then(m => { if (!m.mountHolo(sec)) plain(); }).catch(() => plain());
       };
       new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { o.disconnect(); start(); } }, { rootMargin: '1400px 0px' }).observe(sec);
+      idle(start, 2500);   // build the 3D scene while nothing else is happening, so scrolling into it never stalls
     }
   }
 } catch (err) { console.warn('holo', err); }

@@ -280,9 +280,11 @@ export function mountHolo(sec) {
   stars.frustumCulled = false; stars.renderOrder = 2; world.add(stars);
 
   let W = 0, H = 0;
+  // full sharpness by default; only a device that cannot hold the frame rate steps the resolution down (and back up when it recovers)
+  const maxDpr = Math.min(devicePixelRatio || 1, small ? 1.6 : 2); let dpr = maxDpr, fAcc = 0, fN = 0, good = 0;
   const resize = () => {
     const r = stage.getBoundingClientRect(); W = Math.max(1, r.width); H = Math.max(1, r.height);
-    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, small ? 1.6 : 2)); renderer.setSize(W, H, false);
+    renderer.setPixelRatio(dpr); renderer.setSize(W, H, false);
     renderer.domElement.style.width = W + 'px'; renderer.domElement.style.height = H + 'px';
     // the scene is framed in the area below the headline; the headline sits over extra dark sky at the top of the same canvas
     const d = head ? clamp(Math.round(head.getBoundingClientRect().bottom - r.top + 6), 0, H * 0.5) : 0;
@@ -295,6 +297,10 @@ export function mountHolo(sec) {
     camera.updateProjectionMatrix();
   };
   resize(); addEventListener('resize', resize);
+  // compile every shader up front; where the GPU driver supports it this happens off the main thread, so the page never freezes
+  let ready = false;
+  const warm = renderer.compileAsync ? renderer.compileAsync(scene, camera) : Promise.resolve(renderer.compile(scene, camera));
+  warm.catch(() => {}).then(() => { ready = true; seen(); kick(); });
   if (window.ResizeObserver) new ResizeObserver(resize).observe(stage);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(resize);
 
@@ -304,14 +310,20 @@ export function mountHolo(sec) {
 
   let target = 0, sp = 0, inView = true, last = 0, raf = 0, px = 0, tpx = 0;
   const measure = () => { const r = sec.getBoundingClientRect(), vh = innerHeight, total = Math.max(1, sec.offsetHeight - vh); target = clamp((-r.top + vh * 0.3) / (total + vh * 0.3)); };
-  addEventListener('scroll', measure, { passive: true }); measure(); sp = target;
+  // visibility is re-checked directly so a frame loop that missed an observer callback (e.g. while shaders compiled) still starts
+  const seen = () => { const r = sec.getBoundingClientRect(); inView = r.bottom > -120 && r.top < innerHeight + 120; };
+  addEventListener('scroll', () => { measure(); if (!raf && ready) { seen(); kick(); } }, { passive: true }); measure(); sp = target;
   new IntersectionObserver(([e]) => { inView = e.isIntersecting; document.documentElement.classList.toggle('holo-view', inView); if (inView) kick(); else video.pause(); }, { rootMargin: '120px 0px' }).observe(sec);
   document.addEventListener('visibilitychange', () => { if (document.hidden) video.pause(); else kick(); });
   addEventListener('pointermove', e => { if (e.pointerType === 'mouse') tpx = (e.clientX / innerWidth - 0.5) * 2; }, { passive: true });
 
   const frame = t => {
-    raf = 0; if (!inView || document.hidden) return;
+    raf = 0; if (!ready || !inView || document.hidden) return;
     const dt = Math.min((t - last) / 1000 || 0.016, 0.05); last = t;
+    fAcc += dt; if (++fN === 45) { const avg = fAcc / fN * 1000; fAcc = 0; fN = 0;
+      if (avg > 21 && dpr > 1) { dpr = Math.max(1, dpr - 0.25); good = 0; resize(); }
+      else if (avg < 13 && dpr < maxDpr) { if (++good >= 3) { dpr = Math.min(maxDpr, dpr + 0.25); good = 0; resize(); } }
+      else good = 0; }
     sp += (target - sp) * (1 - Math.exp(-dt * 7)); px += (tpx - px) * (1 - Math.exp(-dt * 3));
     const p = sp, on = sstep(0.0, 0.2, p), coneP = sstep(0.04, 0.3, p), reveal = sstep(0.16, 0.58, p);
     const pulse = 0.92 + 0.08 * Math.sin(t / 1000 * 1.7);
@@ -338,7 +350,7 @@ export function mountHolo(sec) {
     renderer.render(scene, camera);
     if (inView) raf = requestAnimationFrame(frame);
   };
-  function kick() { if (!raf && inView && !document.hidden) { last = performance.now(); raf = requestAnimationFrame(frame); } }
+  function kick() { if (!raf && ready && inView && !document.hidden) { last = performance.now(); raf = requestAnimationFrame(frame); } }
   kick();
   return { destroy() { cancelAnimationFrame(raf); renderer.dispose(); } };
 }
