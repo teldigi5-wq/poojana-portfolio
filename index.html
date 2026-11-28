@@ -182,7 +182,7 @@ addEventListener('pointerdown',r,{once:true});addEventListener('keydown',r,{once
       <li class="sv reveal"><h3>Data and messaging</h3><p>Relational storage, caching and queues, with a concurrency test run in CI rather than a claim.</p><p class="sv-ev"><a href="#pj-ae">Aetheris Platform</a><a href="https://github.com/teldigi5-wq/aetheris-platform/actions/runs/42329287377" target="_blank" rel="noopener noreferrer">CI run</a></p></li>
       <li class="sv reveal"><h3>Testing and verification</h3><p>Unit tests and CI runs, and a clear line between what is proven and what is not yet.</p><p class="sv-ev"><a href="#pj-ae">Aetheris Platform</a><a href="#mp-av">Averis AI</a><a href="#oss">OpenTelemetry fix</a></p></li>
       <li class="sv reveal"><h3>Working prototypes</h3><p>Web, mobile and hardware-connected prototypes that run today, with their limits written next to them.</p><p class="sv-ev"><a href="#pj-wf">Wayfarer</a><a href="#mp-fg">FloodGuard</a></p></li>
-      <li class="sv reveal"><h3>Contributing to existing code</h3><p>Reading a large codebase and sending a small, reviewed fix that gets merged.</p><p class="sv-ev"><a href="#oss">OpenTelemetry Java contrib</a></p></li>
+      <li class="sv reveal"><h3>Contributing to existing code</h3><p>Reading a large codebase and sending a small, reviewed fix that gets merged.</p><p class="sv-ev"><a href="#oss">OpenTelemetry, Apache Wicket, JVM-MCP, Agent-FS</a></p></li>
     </ul>
     <p class="sv-cta reveal">Open to backend internships. <a href="#connect">Start a conversation</a></p>
   </div>
@@ -315,7 +315,7 @@ addEventListener('pointerdown',r,{once:true});addEventListener('keydown',r,{once
 <section class="blk" id="oss" aria-labelledby="oss-h">
   <div class="wrap">
     <h2 id="oss-h" class="reveal">Open-source contributions</h2>
-    <p class="lede reveal">Work merged into other people’s repositories. Each entry links to the pull request and the commit, so it can be checked.</p>
+    <p class="lede reveal">Four pull requests merged into other people’s repositories in November 2026, in Java, JavaScript and TypeScript. Each entry links to the pull request and the merged commit, so it can be checked.</p>
     <ul class="mp-grid mp-one">
       <li><article class="mp mp-wide reveal" aria-labelledby="mp-ot">
         <div class="mp-art"><img src="assets/trace/more-otel.webp" width="1168" height="880" alt="" decoding="async" loading="lazy"><span class="mp-st pub"><i aria-hidden="true"></i>Merged upstream</span></div>
@@ -328,8 +328,40 @@ addEventListener('pointerdown',r,{once:true});addEventListener('keydown',r,{once
           <div class="mp-links"><a href="https://github.com/open-telemetry/opentelemetry-java-contrib/pull/3195" target="_blank" rel="noopener noreferrer">Pull request #3195 <span aria-hidden="true">↗</span><span class="sr">(opens in a new tab)</span></a><a href="https://github.com/open-telemetry/opentelemetry-java-contrib/commit/1ed09ae3dd247fce152a8e06219deaf9468f484c" target="_blank" rel="noopener noreferrer">Merged commit <span aria-hidden="true">↗</span><span class="sr">(opens in a new tab)</span></a><a href="https://github.com/teldigi5-wq/opentelemetry-java-contrib" target="_blank" rel="noopener noreferrer">My fork <span aria-hidden="true">↗</span><span class="sr">(opens in a new tab)</span></a></div>
         </div>
       </article></li>
+      <li><article class="mp mp-wide reveal" aria-labelledby="mp-wk">
+        <div class="mp-art"><img src="assets/trace/oss-wicket.webp" width="1168" height="880" alt="" decoding="async" loading="lazy"><span class="mp-st pub"><i aria-hidden="true"></i>Merged upstream</span></div>
+        <div class="mp-body">
+          <h3 id="mp-wk">Apache Wicket</h3>
+          <p class="mp-tag">Browser info script · pull request #1975 · 22 Nov 2026</p>
+          <p><strong>Fix daylight-saving detection for the Southern Hemisphere.</strong> Wicket read January as standard time and July as daylight time, which is backwards south of the equator, so places such as Australia got the wrong time zone. The script now compares both offsets and picks the right one in either hemisphere, and still works where there is no daylight saving.</p>
+          <p class="mp-diff">Changed the browser info script and added regression tests to the project’s JavaScript test suite: 4 files, 83 lines added, 3 removed.</p>
+          <ul class="mp-stack" aria-label="Stack"><li>JavaScript</li><li>QUnit</li><li>Time zones</li><li>Regression tests</li></ul>
+          <div class="mp-links"><a href="https://github.com/apache/wicket/pull/1975" target="_blank" rel="noopener noreferrer">Pull request #1975 <span aria-hidden="true">↗</span><span class="sr">(opens in a new tab)</span></a><a href="https://github.com/apache/wicket/commit/57f00f599ae5d09f32fc908bcc438f1db22bb76f" target="_blank" rel="noopener noreferrer">Merged commit <span aria-hidden="true">↗</span><span class="sr">(opens in a new tab)</span></a><a href="https://github.com/apache/wicket/issues/1949" target="_blank" rel="noopener noreferrer">Issue #1949 <span aria-hidden="true">↗</span><span class="sr">(opens in a new tab)</span></a></div>
+        </div>
+      </article></li>
+      <li><article class="mp mp-wide reveal" aria-labelledby="mp-jm">
+        <div class="mp-art"><img src="assets/trace/oss-jvm-mcp.webp" width="1168" height="880" alt="" decoding="async" loading="lazy"><span class="mp-st pub"><i aria-hidden="true"></i>Merged upstream</span></div>
+        <div class="mp-body">
+          <h3 id="mp-jm">JVM-MCP</h3>
+          <p class="mp-tag">MCP server dispatcher · pull request #314 · 22 Nov 2026</p>
+          <p><strong>Validate JSON-RPC request IDs and tool names.</strong> The dispatcher could echo an invalid request ID back in an error, and it accepted blank tool names. It now checks the ID first and answers malformed ones with a null ID, and rejects empty or whitespace-only tool names with JSON-RPC error −32602 (invalid params).</p>
+          <p class="mp-diff">Changed the dispatcher and its JUnit test class: 2 files, 52 lines added, 13 removed.</p>
+          <ul class="mp-stack" aria-label="Stack"><li>Java</li><li>JSON-RPC 2.0</li><li>Model Context Protocol</li><li>JUnit</li><li>Maven</li></ul>
+          <div class="mp-links"><a href="https://github.com/oscarbol09/jvm-mcp/pull/314" target="_blank" rel="noopener noreferrer">Pull request #314 <span aria-hidden="true">↗</span><span class="sr">(opens in a new tab)</span></a><a href="https://github.com/oscarbol09/jvm-mcp/commit/c0675b15426359cefb53e54b0b74b9c64c2b55bb" target="_blank" rel="noopener noreferrer">Merged commit <span aria-hidden="true">↗</span><span class="sr">(opens in a new tab)</span></a><a href="https://github.com/oscarbol09/jvm-mcp/issues/312" target="_blank" rel="noopener noreferrer">Issue #312 <span aria-hidden="true">↗</span><span class="sr">(opens in a new tab)</span></a></div>
+        </div>
+      </article></li>
+      <li><article class="mp mp-wide reveal" aria-labelledby="mp-af">
+        <div class="mp-art"><img src="assets/trace/oss-agentfs.webp" width="1168" height="880" alt="" decoding="async" loading="lazy"><span class="mp-st pub"><i aria-hidden="true"></i>Merged upstream</span></div>
+        <div class="mp-body">
+          <h3 id="mp-af">Agent-FS</h3>
+          <p class="mp-tag">Filesystem for AI agents · pull request #258 · 24 Nov 2026</p>
+          <p><strong>Escape SQL wildcards in path prefixes.</strong> Scoped searches treated <code>_</code> and <code>%</code> in folder names as SQL wildcards, so a search in <code>/q_1</code> also returned files from <code>/qX1</code>. Path prefixes are now escaped before the <code>LIKE</code> match, across grep, glob, full-text search, recent files and reindexing, for both the current and the legacy index layout.</p>
+          <p class="mp-diff">Changed six core modules and added two regression test files: 8 files, 118 lines added, 20 removed.</p>
+          <ul class="mp-stack" aria-label="Stack"><li>TypeScript</li><li>SQL</li><li>Bun</li><li>Full-text search</li><li>Regression tests</li></ul>
+          <div class="mp-links"><a href="https://github.com/desplega-ai/agent-fs/pull/258" target="_blank" rel="noopener noreferrer">Pull request #258 <span aria-hidden="true">↗</span><span class="sr">(opens in a new tab)</span></a><a href="https://github.com/desplega-ai/agent-fs/commit/ccd7da5d0d178f588ab6165c4dc5142a65694cfe" target="_blank" rel="noopener noreferrer">Merged commit <span aria-hidden="true">↗</span><span class="sr">(opens in a new tab)</span></a><a href="https://github.com/desplega-ai/agent-fs/issues/257" target="_blank" rel="noopener noreferrer">Issue #257 <span aria-hidden="true">↗</span><span class="sr">(opens in a new tab)</span></a></div>
+        </div>
+      </article></li>
     </ul>
-    <p class="mp-note reveal">More merged pull requests will be added here, each with its link.</p>
   </div>
 </section>
 
