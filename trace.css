@@ -99,7 +99,7 @@ h2{margin:18px 0 12px;font:650 clamp(32px,4.4vw,54px)/1.12 var(--sans);letter-sp
 .ep{padding:7px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:transparent;color:#aab6d3;font:12px/1 var(--mono);cursor:pointer}.ep[aria-pressed="true"]{background:rgba(124,240,200,.14);border-color:#7cf0c8;color:#7cf0c8}
 .panes{display:grid;grid-template-columns:minmax(220px,.8fr) 1.6fr}
 .pane{padding:20px 22px;min-height:230px}.pane+.pane{border-left:1px solid rgba(255,255,255,.06)}
-.pane h4{margin:0 0 10px;font:500 12.5px/1 var(--mono);color:#7f8aa3;letter-spacing:.06em}
+.pane h3{margin:0 0 10px;font:500 12.5px/1 var(--mono);color:#7f8aa3;letter-spacing:.06em}
 .pane pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}.k{color:#8fb0ff}.s{color:#7cf0c8}.n{color:#ffc27a}.hd-ok{color:#7cf0c8}.hd-bad{color:#ff8b8f}
 .cnote{padding:12px 22px;background:#0f1526;color:#7f8aa3;font:12px/1.5 var(--mono)}
 @media(max-width:760px){.panes{grid-template-columns:1fr}.pane+.pane{border-left:0;border-top:1px solid rgba(255,255,255,.06)}}
@@ -643,3 +643,29 @@ html{scrollbar-width:thin;scrollbar-color:rgba(70,90,150,.55) transparent}
 /* performance: skip rendering sections that are far off screen (sizes are remembered once seen), keep infinite loops off-screen-free */
 #more,#oss,#toolkit,#about{content-visibility:auto;contain-intrinsic-size:auto 1400px}
 @media(prefers-reduced-motion:reduce){.marker i::after,.mp-st.dev i::after{animation:none;opacity:0}}
+
+/* custom cursor (mouse only; added by trace.js) */
+.cur-dot,.cur-ring{position:fixed;left:0;top:0;z-index:2147483000;pointer-events:none;border-radius:50%;opacity:0;will-change:transform}
+.cur-dot{width:6px;height:6px;margin:-3px 0 0 -3px;background:#2b4bff;transition:opacity .2s,width .2s,height .2s,margin .2s,background .3s}
+.cur-ring{width:34px;height:34px;margin:-17px 0 0 -17px;border:1.5px solid rgba(43,75,255,.55);background:rgba(43,75,255,0);transition:opacity .25s,width .25s cubic-bezier(.2,.8,.2,1),height .25s cubic-bezier(.2,.8,.2,1),margin .25s cubic-bezier(.2,.8,.2,1),background .25s,border-color .3s}
+html.cur-on .cur-dot,html.cur-on .cur-ring{opacity:1}
+html.cur-on,html.cur-on *{cursor:none!important}
+html.cur-on :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=submit]):not([type=button]),textarea,[contenteditable="true"],pre,code){cursor:text!important}
+html.cur-hot .cur-ring{width:54px;height:54px;margin:-27px 0 0 -27px;background:rgba(43,75,255,.1);border-color:rgba(43,75,255,.35)}
+html.cur-hot .cur-dot{width:4px;height:4px;margin:-2px 0 0 -2px}
+html.cur-down .cur-ring{width:26px;height:26px;margin:-13px 0 0 -13px;background:rgba(43,75,255,.18)}
+html.cur-text .cur-dot,html.cur-text .cur-ring,html.cur-out .cur-dot,html.cur-out .cur-ring{opacity:0}
+html.ui-dark .cur-dot,html.holo-view .cur-dot,html.rb-view .cur-dot{background:#bcd3ff;box-shadow:0 0 10px rgba(110,160,255,.8)}
+html.ui-dark .cur-ring,html.holo-view .cur-ring,html.rb-view .cur-ring{border-color:rgba(170,200,255,.6)}
+html.ui-dark.cur-hot .cur-ring,html.holo-view.cur-hot .cur-ring{background:rgba(150,190,255,.12);border-color:rgba(170,200,255,.45)}
+@media (forced-colors:active){.cur-dot,.cur-ring{display:none}html.cur-on,html.cur-on *{cursor:auto!important}}
+
+/* accessibility pass */
+a.sr:focus,a.sr:focus-visible{position:fixed;left:16px;top:16px;z-index:2147483600;width:auto;height:auto;clip:auto;overflow:visible;padding:12px 18px;border-radius:999px;background:#0b1020;color:#fff;font:600 14px/1 var(--sans);text-decoration:none;outline:2px solid #8aa0ff;outline-offset:3px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.rail a{color:#56627c}.rail a b{color:#525e78}.rail a.act,.rail a.act b{color:var(--ink)}
+html.ui-dark .rail a{color:#a9b6d4}html.ui-dark .rail a b{color:#93a1c3}html.ui-dark .rail a.act,html.ui-dark .rail a.act b{color:#fff}
+.cn-end a{display:inline-block;padding-block:5px}
+/* the rail is only in the tab order while it can be seen */
+.rail{visibility:hidden;transition:opacity .5s,visibility 0s linear .5s}
+.rail.on{visibility:visible;transition:opacity .5s,visibility 0s}
+html.holo-view #rail,html.rb-view #rail{visibility:hidden;transition:opacity .3s,visibility 0s linear .3s}
