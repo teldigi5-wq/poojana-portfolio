@@ -689,3 +689,4 @@ html.holo-view #rail,html.rb-view #rail{visibility:hidden;transition:opacity .3s
 .sp-fine{margin:0;font-size:12.5px;color:#6b7590}
 @media(max-width:760px){.sp{grid-template-columns:1fr;padding:24px 22px;gap:22px}.sp-act{padding-left:0;padding-top:20px;border-left:0;border-top:1px solid var(--line);justify-items:stretch}.sp-btn{justify-content:center}}
 @media(prefers-reduced-motion:reduce){.sp-btn,.sp-btn svg{transition:none}.sp-btn:hover{transform:none}}
+html.cur-modal .cur-dot,html.cur-modal .cur-ring{opacity:0!important}

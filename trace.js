@@ -566,7 +566,7 @@ try {
     addEventListener('pointermove', e => {
       if (e.pointerType !== 'mouse') return;
       mx = e.clientX; my = e.clientY;
-      if (!on) { on = true; rx = mx; ry = my; root.classList.add('cur-on'); }
+      if (!on) { on = true; rx = mx; ry = my; if (!root.classList.contains('cur-modal')) root.classList.add('cur-on'); }
       dot.style.transform = `translate3d(${mx}px,${my}px,0)`;
       const el = e.target instanceof Element ? e.target : null;
       root.classList.toggle('cur-hot', !!(el && el.closest(HOT)));
@@ -579,6 +579,14 @@ try {
     document.addEventListener('pointerenter', () => root.classList.remove('cur-out'));
     addEventListener('blur', () => root.classList.add('cur-out'));
     addEventListener('focus', () => root.classList.remove('cur-out'));
+    // a modal <dialog> sits in the browser's top layer, above any z-index, so the custom cursor would be hidden under it:
+    // while one is open, hand back the system cursor
+    const syncDialog = () => {
+      const open = !!document.querySelector('dialog[open]');
+      root.classList.toggle('cur-modal', open);
+      if (open) root.classList.remove('cur-on'); else if (on) root.classList.add('cur-on');
+    };
+    document.querySelectorAll('dialog').forEach(d => new MutationObserver(syncDialog).observe(d, { attributes: true, attributeFilter: ['open'] }));
   }
 } catch (err) { console.warn('cursor', err); }
 
