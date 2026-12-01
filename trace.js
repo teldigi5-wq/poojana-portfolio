@@ -579,6 +579,8 @@ try {
     document.addEventListener('pointerenter', () => root.classList.remove('cur-out'));
     addEventListener('blur', () => root.classList.add('cur-out'));
     addEventListener('focus', () => root.classList.remove('cur-out'));
+    // an embedded frame (Sponsors card) draws its own cursor: hide ours while the pointer is over it
+    document.querySelectorAll('iframe').forEach(f => { f.addEventListener('pointerenter', () => root.classList.add('cur-out')); f.addEventListener('pointerleave', () => root.classList.remove('cur-out')); });
   }
 } catch (err) { console.warn('cursor', err); }
 
