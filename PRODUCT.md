@@ -21,7 +21,7 @@ Restrained, evidence-first and professional. Other student portfolios list skill
 ## Operating Context
 
 - Reviewers usually arrive from a CV, a LinkedIn profile or an application link, often on a laptop between other candidates, and sometimes on a phone.
-- The usual path: the hero, then the Work section with its status and evidence, then outbound links to GitHub, CI runs, live apps and the CV PDFs (`assets/Poojana_Kaveesh_ATS_2026.pdf`, `assets/Poojana_Kaveesh_CV.pdf`).
+- The usual path: the hero, then the Work section with its status and evidence, then outbound links to GitHub, CI runs, live apps and the ATS CV PDF (`assets/Poojana_Kaveesh_ATS_2026.pdf`).
 - Contact is by email, GitHub (`teldigi5-wq`) and LinkedIn. There is no contact form or backend.
 
 ## Capabilities and Constraints
